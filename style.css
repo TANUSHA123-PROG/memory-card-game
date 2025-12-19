@@ -1,107 +1,68 @@
-* {
-  box-sizing: border-box;
+:root {
+  --bg: #f4f4f4;
+  --card: #ffffff;
+  --text: #000;
 }
-
-/* ===== THEMES ===== */
-body.light {
-  background: #f4f4f4;
-  color: #000;
-}
-
-body.dark {
-  background: #121212;
-  color: #fff;
-}
-
-body.neon {
-  background: #000;
-  color: #39ff14;
-}
-
-/* ================= */
 
 body {
   margin: 0;
   font-family: Arial, sans-serif;
+  background: var(--bg);
   text-align: center;
 }
 
-h2 {
-  margin: 10px 0;
+header {
+  padding: 10px;
 }
 
-.top-bar {
+.top {
   display: flex;
-  justify-content: space-evenly;
+  justify-content: space-between;
   align-items: center;
-  max-width: 350px;
+  max-width: 320px;
   margin: auto;
-  font-size: 16px;
 }
 
-.top-bar button {
-  padding: 4px 8px;
-  cursor: pointer;
-}
-
-.board {
+#gameBoard {
   display: grid;
-  gap: 10px;
-  justify-content: center;
-  margin: 20px auto;
-  width: fit-content;
+  justify-content: center;   /* 🔥 CENTER FIX */
+  align-content: center;
+  gap: 12px;
+  padding: 20px;
+  margin: auto;
+  max-width: 100%;
 }
 
-/* CARD */
 .card {
-  width: 75px;
-  height: 75px;
-  perspective: 1000px;
-}
-
-.card-inner {
-  width: 100%;
-  height: 100%;
-  transition: transform 0.5s;
-  transform-style: preserve-3d;
-  cursor: pointer;
-}
-
-.card.flip .card-inner {
-  transform: rotateY(180deg);
-}
-
-.card-front,
-.card-back {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  border-radius: 8px;
+  width: 70px;
+  height: 70px;
+  background: var(--card);
+  border-radius: 10px;
+  font-size: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
-  backface-visibility: hidden;
-  font-size: 24px;
+  cursor: pointer;
+  transition: 0.3s;
+  user-select: none;
 }
 
-/* Card colors per theme */
-body.light .card-front { background: #333; }
-body.light .card-back  { background: #4CAF50; color: #fff; }
-
-body.dark .card-front { background: #555; }
-body.dark .card-back  { background: #2196F3; color: #fff; }
-
-body.neon .card-front { background: #111; }
-body.neon .card-back  { background: #39ff14; color: #000; }
-
-.card-back {
-  transform: rotateY(180deg);
+.card.flipped {
+  background: #4caf50;
+  color: #fff;
 }
 
-/* 📱 MOBILE */
-@media (max-width: 600px) {
+.card.matched {
+  background: #2196f3;
+  color: #fff;
+  cursor: default;
+}
+
+@media (min-width: 600px) {
   .card {
-    width: 60px;
-    height: 60px;
+    width: 90px;
+    height: 90px;
+    font-size: 32px;
   }
 }
+
