@@ -1,108 +1,107 @@
 let level = 1;
 let score = 0;
-let matchedPairs = 0;
-
-let firstCard = null;
-let secondCard = null;
+let first = null;
+let second = null;
 let lock = false;
 
-const board = document.getElementById("gameBoard");
-const flipSound = document.getElementById("flipSound");
-const themeBtn = document.getElementById("themeBtn");
+function getGrid(level) {
+  if (level === 1) return { cols: 2, rows: 2 };
+  if (level === 2) return { cols: 3, rows: 2 };
+  if (level === 3) return { cols: 4, rows: 2 };
+  if (level === 4) return { cols: 5, rows: 2 };
+  if (level >= 5) return { cols: 5, rows: level - 2 };
+}
 
-const themes = ["light", "dark", "neon"];
-let currentTheme = 0;
-
-/* ===== THEME SWITCH ===== */
-themeBtn.onclick = () => {
-  currentTheme = (currentTheme + 1) % themes.length;
-  document.body.className = themes[currentTheme];
-};
-
-/* ===== GAME ===== */
-function startGame() {
-  matchedPairs = 0;
-  firstCard = secondCard = null;
+function createGame() {
+  first = second = null;
   lock = false;
 
   document.getElementById("level").innerText = level;
   document.getElementById("score").innerText = score;
 
-  createBoard();
-}
-
-function createBoard() {
+  const board = document.getElementById("gameBoard");
   board.innerHTML = "";
 
-  let columns = level + 1;  // paina cards
-  board.style.gridTemplateColumns = `repeat(${columns}, auto)`;
+  const { cols, rows } = getGrid(level);
 
-  let totalCards = columns * 2;
+  // 🔥 Screen fit check
+  if (rows * 90 > window.innerHeight - 150) {
+    level = 1;
+    createGame();
+    return;
+  }
+
+  board.style.gridTemplateColumns = `repeat(${cols}, auto)`;
+
+  let total = cols * rows; // ❌ NO CUTTING NOW
+
+  // 🔥 Always even number ensure
+  if (total % 2 !== 0) total -= cols;
+
   let values = [];
-
-  for (let i = 1; i <= totalCards / 2; i++) {
+  for (let i = 1; i <= total / 2; i++) {
     values.push(i, i);
   }
 
   values.sort(() => Math.random() - 0.5);
 
-  values.forEach(val => {
+  values.forEach(v => {
     const card = document.createElement("div");
     card.className = "card";
-    card.dataset.value = val;
-
-    card.innerHTML = `
-      <div class="card-inner">
-        <div class="card-front"></div>
-        <div class="card-back">${val}</div>
-      </div>
-    `;
-
-    card.onclick = () => flipCard(card);
+    card.dataset.value = v;
+    card.innerText = "?";
+    card.onclick = () => flip(card);
     board.appendChild(card);
   });
 }
 
-function flipCard(card) {
-  if (lock || card === firstCard || card.classList.contains("flip")) return;
+function flip(card) {
+  if (lock || card === first || card.classList.contains("matched")) return;
 
-  flipSound.currentTime = 0;
-  flipSound.play();
-  card.classList.add("flip");
+  card.classList.add("flipped");
+  card.innerText = card.dataset.value;
 
-  if (!firstCard) {
-    firstCard = card;
+  if (!first) {
+    first = card;
     return;
   }
 
-  secondCard = card;
+  second = card;
   lock = true;
 
-  if (firstCard.dataset.value === secondCard.dataset.value) {
-    matchedPairs++;
+  if (first.dataset.value === second.dataset.value) {
+    first.classList.add("matched");
+    second.classList.add("matched");
     score += 10;
-    resetTurn();
-
-    if (matchedPairs === (level + 1)) {
-      setTimeout(() => {
-        alert("🎉 Level Completed!");
-        level++;
-        startGame();
-      }, 600);
-    }
+    reset();
+    checkWin();
   } else {
     setTimeout(() => {
-      firstCard.classList.remove("flip");
-      secondCard.classList.remove("flip");
-      resetTurn();
+      first.classList.remove("flipped");
+      second.classList.remove("flipped");
+      first.innerText = "?";
+      second.innerText = "?";
+      reset();
+    }, 600);
+  }
+}
+
+function reset() {
+  first = second = null;
+  lock = false;
+}
+
+function checkWin() {
+  const cards = document.querySelectorAll(".card");
+  if ([...cards].every(c => c.classList.contains("matched"))) {
+    setTimeout(() => {
+      level++;
+      createGame();
     }, 700);
   }
-
-  document.getElementById("score").innerText = score;
 }
 
-function resetTurn() {
-  [firstCard, secondCard, lock] = [null, null, false];
-}
+createGame();
 
 startGame();
+
