@@ -4,15 +4,33 @@ let first = null;
 let second = null;
 let lock = false;
 
-function getGrid(level) {
-  if (level === 1) return { cols: 2, rows: 2 };
-  if (level === 2) return { cols: 3, rows: 2 };
-  if (level === 3) return { cols: 4, rows: 2 };
-  if (level === 4) return { cols: 5, rows: 2 };
-  if (level >= 5) return { cols: 5, rows: level - 2 };
+/* THEMES */
+const themes = [
+  { bg:"#f4f6fb", card:"#e0e7ff", text:"#000" },
+  { bg:"#121212", card:"#333", text:"#fff" },
+  { bg:"#fff0f5", card:"#ffd6e8", text:"#000" }
+];
+let themeIndex = 0;
+
+document.getElementById("themeBtn").onclick = () => {
+  themeIndex = (themeIndex + 1) % themes.length;
+  const t = themes[themeIndex];
+  document.documentElement.style.setProperty("--bg", t.bg);
+  document.documentElement.style.setProperty("--card", t.card);
+  document.documentElement.style.setProperty("--text", t.text);
+};
+
+/* ✅ EXACT LEVEL RULES */
+function getGrid(level){
+  if(level === 1) return {rows:2, cols:2};   // 4
+  if(level === 2) return {rows:2, cols:3};   // 6
+  if(level === 3) return {rows:2, cols:4};   // 8
+  if(level === 4) return {rows:3, cols:4};   // 12
+  if(level === 5) return {rows:4, cols:4};   // 16
+  return {rows:5, cols:4};                   // 20 (6–20)
 }
 
-function createGame() {
+function createGame(){
   first = second = null;
   lock = false;
 
@@ -22,46 +40,35 @@ function createGame() {
   const board = document.getElementById("gameBoard");
   board.innerHTML = "";
 
-  const { cols, rows } = getGrid(level);
-
-  // 🔥 Screen fit check
-  if (rows * 90 > window.innerHeight - 150) {
-    level = 1;
-    createGame();
-    return;
-  }
-
+  const {rows, cols} = getGrid(level);
   board.style.gridTemplateColumns = `repeat(${cols}, auto)`;
 
-  let total = cols * rows; // ❌ NO CUTTING NOW
-
-  // 🔥 Always even number ensure
-  if (total % 2 !== 0) total -= cols;
+  const total = rows * cols;
 
   let values = [];
-  for (let i = 1; i <= total / 2; i++) {
+  for(let i=1;i<=total/2;i++){
     values.push(i, i);
   }
 
   values.sort(() => Math.random() - 0.5);
 
-  values.forEach(v => {
+  values.forEach(v=>{
     const card = document.createElement("div");
     card.className = "card";
-    card.dataset.value = v;
     card.innerText = "?";
+    card.dataset.value = v;
     card.onclick = () => flip(card);
     board.appendChild(card);
   });
 }
 
-function flip(card) {
-  if (lock || card === first || card.classList.contains("matched")) return;
+function flip(card){
+  if(lock || card === first || card.classList.contains("matched")) return;
 
   card.classList.add("flipped");
   card.innerText = card.dataset.value;
 
-  if (!first) {
+  if(!first){
     first = card;
     return;
   }
@@ -69,39 +76,41 @@ function flip(card) {
   second = card;
   lock = true;
 
-  if (first.dataset.value === second.dataset.value) {
+  if(first.dataset.value === second.dataset.value){
     first.classList.add("matched");
     second.classList.add("matched");
     score += 10;
     reset();
     checkWin();
-  } else {
-    setTimeout(() => {
+  }else{
+    setTimeout(()=>{
       first.classList.remove("flipped");
       second.classList.remove("flipped");
       first.innerText = "?";
       second.innerText = "?";
       reset();
-    }, 600);
+    },600);
   }
 }
 
-function reset() {
+function reset(){
   first = second = null;
   lock = false;
 }
 
-function checkWin() {
+function checkWin(){
   const cards = document.querySelectorAll(".card");
-  if ([...cards].every(c => c.classList.contains("matched"))) {
-    setTimeout(() => {
+  if([...cards].every(c => c.classList.contains("matched"))){
+    setTimeout(()=>{
       level++;
+      if(level > 20){
+        alert("🎉 Congratulations! Restarting game");
+        level = 1;
+        score = 0;
+      }
       createGame();
-    }, 700);
+    },500);
   }
 }
 
 createGame();
-
-startGame();
-
