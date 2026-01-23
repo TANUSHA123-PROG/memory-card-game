@@ -1,68 +1,86 @@
-:root {
-  --bg: #f4f4f4;
-  --card: #ffffff;
-  --text: #000;
+:root{
+  --bg:#f4f6fb;
+  --card:#e0e7ff;
+  --text:#000;
 }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: var(--bg);
-  text-align: center;
+*{
+  box-sizing:border-box;
 }
 
-header {
-  padding: 10px;
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  text-align:center;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
 }
 
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  max-width: 320px;
-  margin: auto;
+header{
+  padding:10px;
 }
 
-#gameBoard {
-  display: grid;
-  justify-content: center;   /* 🔥 CENTER FIX */
-  align-content: center;
-  gap: 12px;
-  padding: 20px;
-  margin: auto;
-  max-width: 100%;
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  max-width:360px;
+  margin:auto;
 }
 
-.card {
-  width: 70px;
-  height: 70px;
-  background: var(--card);
-  border-radius: 10px;
-  font-size: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: 0.3s;
-  user-select: none;
+button{
+  padding:6px 12px;
+  border-radius:8px;
+  border:1px solid #ccc;
+  cursor:pointer;
 }
 
-.card.flipped {
-  background: #4caf50;
-  color: #fff;
+/* 🔥 MAIN CENTER FIX */
+.game-wrapper{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
 }
 
-.card.matched {
-  background: #2196f3;
-  color: #fff;
-  cursor: default;
+/* 🔥 BOARD CENTERED */
+#gameBoard{
+  display:grid;
+  gap:12px;
+  place-content:center;
 }
 
-@media (min-width: 600px) {
-  .card {
-    width: 90px;
-    height: 90px;
-    font-size: 32px;
+/* 🔥 CARD FIXED SIZE */
+.card{
+  width:72px;
+  height:72px;
+  background:var(--card);
+  border-radius:12px;
+  font-size:26px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  user-select:none;
+}
+
+.card.flipped{
+  background:#4caf50;
+  color:#fff;
+}
+
+.card.matched{
+  background:#2196f3;
+  color:#fff;
+}
+
+@media(min-width:600px){
+  .card{
+    width:90px;
+    height:90px;
+    font-size:32px;
   }
 }
-
